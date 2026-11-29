@@ -1,0 +1,650 @@
+.how-page {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+.how-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    padding: 0.9rem 0;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid #e2e8f0;
+    backdrop-filter: blur(14px);
+}
+
+.how-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #0f172a;
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 800;
+    text-decoration: none;
+    letter-spacing: -0.03em;
+}
+
+.how-brand-icon {
+    display: inline-grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 0.7rem;
+    background: #eef0ff;
+    color: #5548df;
+}
+
+.how-nav-link {
+    color: #63708a;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.how-nav-link:hover,
+.how-nav-link.active {
+    color: #4c43ce;
+}
+
+.how-nav-cta {
+    border: 1px solid #e1e4ef;
+    border-radius: 0.65rem;
+    color: #202b49;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.how-nav-cta:hover {
+    border-color: #5548df;
+    color: #4c43ce;
+}
+
+.how-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 5.2rem 0 5.4rem;
+    background:
+        radial-gradient(ellipse at 86% 16%, rgba(128, 136, 255, 0.22), transparent 34%),
+        radial-gradient(ellipse at 4% 92%, rgba(96, 165, 250, 0.18), transparent 32%),
+        #101a3c;
+    color: #fff;
+}
+
+.how-hero::after {
+    position: absolute;
+    right: -9rem;
+    bottom: -16rem;
+    width: 32rem;
+    height: 32rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.how-hero > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.how-eyebrow,
+.how-section-label {
+    color: #a9adff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+}
+
+.how-hero h1 {
+    margin: 1.15rem 0;
+    color: #fff;
+    font-size: clamp(2.7rem, 5.3vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.065em;
+    line-height: 1.05;
+}
+
+.how-hero h1 span {
+    color: #a9adff;
+}
+
+.how-hero-copy {
+    max-width: 35rem;
+    margin-bottom: 1.75rem;
+    color: #c4cbe0;
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+.how-primary-cta {
+    padding: 0.8rem 1.2rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #7772ff;
+    color: #fff;
+    font-weight: 700;
+}
+
+.how-primary-cta:hover {
+    background: #8985ff;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.how-hero-note {
+    margin-top: 1.15rem;
+    color: #aeb8d2;
+    font-size: 0.82rem;
+}
+
+.journey-card {
+    max-width: 27rem;
+    margin-left: auto;
+    padding: 1.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 1.25rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.055));
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(14px);
+}
+
+.journey-card-top,
+.journey-stop,
+.how-detail-top,
+.how-progress-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.journey-card-top {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.journey-kicker {
+    color: #dce1f2;
+    font-size: 0.69rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.journey-live {
+    color: #b7c3df;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+}
+
+.journey-live span {
+    display: inline-block;
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-right: 0.3rem;
+    border-radius: 50%;
+    background: #6ee7b7;
+}
+
+.journey-route {
+    padding: 1.15rem 0 0.65rem;
+}
+
+.journey-stop {
+    justify-content: flex-start;
+    gap: 0.85rem;
+}
+
+.journey-stop-icon {
+    display: grid;
+    width: 2.65rem;
+    height: 2.65rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 0.85rem;
+    font-size: 1.1rem;
+}
+
+.journey-stop-icon.violet {
+    background: rgba(167, 139, 250, 0.18);
+    color: #c4b5fd;
+}
+
+.journey-stop-icon.blue {
+    background: rgba(96, 165, 250, 0.18);
+    color: #93c5fd;
+}
+
+.journey-stop-icon.amber {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fcd34d;
+}
+
+.journey-stop strong,
+.journey-stop small {
+    display: block;
+}
+
+.journey-stop strong {
+    color: #f4f6ff;
+    font-size: 0.87rem;
+}
+
+.journey-stop small {
+    margin-top: 0.2rem;
+    color: #abb6d1;
+    font-size: 0.73rem;
+}
+
+.journey-check {
+    margin-left: auto;
+    color: #70dfb0;
+}
+
+.journey-connector {
+    width: 1px;
+    height: 1.3rem;
+    margin: 0.25rem 0 0.25rem 1.3rem;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.journey-card-footer {
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: #c0c9df;
+    font-size: 0.76rem;
+}
+
+.journey-card-footer i {
+    color: #8be2bd;
+}
+
+.how-steps-section {
+    padding: 5rem 0;
+    background: #fff;
+}
+
+.how-section-heading {
+    margin-bottom: 2.5rem;
+}
+
+.how-section-heading .how-section-label,
+.how-admin-copy .how-section-label {
+    color: #6258df;
+}
+
+.how-section-heading h2 {
+    margin: 0.6rem 0 0.55rem;
+    color: #17213d;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+}
+
+.how-section-heading p {
+    margin-bottom: 0;
+    color: #7b8498;
+}
+
+.how-step-list {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.how-step-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid #e9ebf2;
+    border-radius: 0.95rem;
+    background: #fff;
+    color: #17213d;
+    text-align: left;
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.how-step-button:hover {
+    transform: translateY(-1px);
+    border-color: #c9c7ff;
+}
+
+.how-step-button.active {
+    border-color: #aca8ff;
+    background: #f7f6ff;
+    box-shadow: 0 7px 22px rgba(79, 70, 229, 0.08);
+}
+
+.how-step-number {
+    width: 1.65rem;
+    flex: 0 0 auto;
+    color: #9aa2b4;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.how-step-button.active .how-step-number {
+    color: #6258df;
+}
+
+.how-step-icon {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 0.8rem;
+    background: #f0f1f8;
+    color: #5d6682;
+    font-size: 1.05rem;
+}
+
+.how-step-button.active .how-step-icon {
+    background: #e9e7ff;
+    color: #5548df;
+}
+
+.how-step-label {
+    min-width: 0;
+}
+
+.how-step-label strong,
+.how-step-label small {
+    display: block;
+}
+
+.how-step-label strong {
+    font-size: 0.87rem;
+    font-weight: 700;
+}
+
+.how-step-label small {
+    margin-top: 0.17rem;
+    color: #828b9e;
+    font-size: 0.74rem;
+}
+
+.how-step-arrow {
+    margin-left: auto;
+    color: #a3aabc;
+}
+
+.how-step-button.active .how-step-arrow {
+    color: #6258df;
+}
+
+.how-detail-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.65rem;
+    border: 1px solid #e8eaf2;
+    border-radius: 1.1rem;
+    background:
+        radial-gradient(circle at 100% 0, rgba(119, 114, 255, 0.09), transparent 34%),
+        #fcfcff;
+}
+
+.how-detail-icon {
+    display: grid;
+    width: 2.85rem;
+    height: 2.85rem;
+    place-items: center;
+    border-radius: 0.9rem;
+    background: #ecebff;
+    color: #5548df;
+    font-size: 1.3rem;
+}
+
+.how-detail-count {
+    color: #9199ab;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.how-detail-card h3 {
+    margin: 1.45rem 0 0.6rem;
+    color: #17213d;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.how-detail-card > p {
+    margin-bottom: 1.3rem;
+    color: #717b91;
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.how-detail-divider {
+    border-top: 1px solid #e9eaf1;
+}
+
+.how-detail-card h4 {
+    margin: 1.2rem 0 0.75rem;
+    color: #27324e;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.how-detail-card h4 i {
+    color: #6258df;
+}
+
+.how-detail-points {
+    display: grid;
+    gap: 0.58rem;
+    margin: 0 0 1.6rem;
+    padding: 0;
+    color: #6d778c;
+    font-size: 0.79rem;
+    list-style: none;
+}
+
+.how-detail-points li::before {
+    margin-right: 0.55rem;
+    color: #32a981;
+    content: "✓";
+    font-weight: 800;
+}
+
+.how-progress-track {
+    height: 0.34rem;
+    overflow: hidden;
+    margin-top: auto;
+    border-radius: 1rem;
+    background: #e8e9f2;
+}
+
+.how-progress-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #7772ff, #a59cff);
+    transition: width 240ms ease;
+}
+
+.how-progress-caption {
+    margin-top: 0.58rem;
+    color: #9ba2b2;
+    font-size: 0.61rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+}
+
+.how-admin-section {
+    padding: 0 0 4.5rem;
+    background: #fff;
+}
+
+.how-admin-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(13rem, 0.7fr);
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.75rem;
+    border: 1px solid #e8eaf2;
+    border-radius: 1.1rem;
+    background: #fafaff;
+}
+
+.how-admin-icon {
+    display: grid;
+    width: 3.2rem;
+    height: 3.2rem;
+    place-items: center;
+    border-radius: 1rem;
+    background: #e9e7ff;
+    color: #5548df;
+    font-size: 1.45rem;
+}
+
+.how-admin-copy h2 {
+    margin: 0.35rem 0 0.4rem;
+    color: #17213d;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.how-admin-copy p {
+    max-width: 36rem;
+    margin: 0;
+    color: #727c91;
+    font-size: 0.8rem;
+    line-height: 1.65;
+}
+
+.how-admin-features {
+    display: grid;
+    gap: 0.65rem;
+    color: #56617a;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.how-admin-features i {
+    width: 1.35rem;
+    color: #6258df;
+}
+
+.how-demo-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin-top: 1.1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid #f1dfaa;
+    border-radius: 0.8rem;
+    background: #fffaf0;
+    color: #75633b;
+    font-size: 0.76rem;
+    line-height: 1.6;
+}
+
+.how-demo-note > i {
+    margin-top: 0.12rem;
+    color: #c28a18;
+}
+
+.how-footer {
+    padding: 1.2rem 0;
+    border-top: 1px solid #e9ebf2;
+    background: #fff;
+    color: #8a92a4;
+    font-size: 0.76rem;
+}
+
+.how-footer .how-brand {
+    color: #29334d;
+}
+
+.how-footer > .container > a:last-child {
+    color: #6258df;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 767.98px) {
+    .how-hero {
+        padding: 3.6rem 0 4rem;
+    }
+
+    .journey-card {
+        margin: 0;
+    }
+
+    .how-steps-section {
+        padding: 3.5rem 0;
+    }
+
+    .how-admin-card {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .how-admin-features {
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr;
+        padding-top: 1rem;
+        border-top: 1px solid #e8eaf2;
+    }
+}
+
+@media (max-width: 480px) {
+    .how-nav .container {
+        gap: 0.5rem !important;
+    }
+
+    .how-brand {
+        font-size: 0.9rem;
+    }
+
+    .how-nav .d-flex.align-items-center.gap-3 {
+        gap: 0.65rem !important;
+    }
+
+    .how-nav-link {
+        font-size: 0.75rem;
+    }
+
+    .how-nav-cta {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.73rem;
+    }
+
+    .how-step-button {
+        gap: 0.55rem;
+        padding: 0.75rem 0.65rem;
+    }
+
+    .how-step-number {
+        width: 1.35rem;
+        font-size: 0.63rem;
+    }
+
+    .how-step-icon {
+        width: 2.2rem;
+        height: 2.2rem;
+    }
+
+    .how-step-label strong {
+        font-size: 0.77rem;
+    }
+
+    .how-step-label small {
+        font-size: 0.67rem;
+    }
+
+    .how-admin-card {
+        padding: 1.2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .how-step-button,
+    .how-progress-track span,
+    .how-primary-cta {
+        transition: none;
+    }
+}

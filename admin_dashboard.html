@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Operations Dashboard | CampusParty</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS (xlsx) for Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Local jsQR library for Camera & File QR Decoding -->
+    <script src="/vendor/jsqr.js"></script>
+    <!-- Custom Styles -->
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Admin Session Gate Overlay -->
+    <div id="adminAuthGate" class="auth-gate-overlay d-none">
+        <div class="auth-gate-card">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="brand-icon-box"><i class="bi bi-shield-lock-fill"></i></span>
+                <div>
+                    <h5 class="fw-bold mb-0">Admin Sign In Required</h5>
+                    <small class="text-muted">Sign in with coordinator credentials to manage billing &amp; QR entry</small>
+                </div>
+            </div>
+            <form onsubmit="handleInlinePortalLogin(event, 'admin')">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Admin ID / Email</label>
+                    <input type="text" class="form-control glass-input" id="gateAdminId" value="admin" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control glass-input" id="gateAdminPw" value="party2026" required>
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('gateAdminPw', this)" aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="small text-muted mb-3">Demo Admin: <code class="font-mono-data">admin</code> / <code class="font-mono-data">party2026</code></div>
+                <div id="gateAdminErr" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
+                <button type="submit" class="btn btn-portal-primary w-100 py-2 mb-2">Sign In as Admin</button>
+                <button type="button" onclick="continueAsDemo('admin')" class="btn btn-outline-secondary w-100 py-2 btn-sm">Continue with Demo Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="adminDashboardView" class="dashboard-wrapper">
+        <div class="sidebar-backdrop" onclick="toggleSidebar('adminSidebar')"></div>
+
+        <!-- Admin Sidebar -->
+        <aside id="adminSidebar" class="sidebar d-flex flex-column p-3">
+            <div class="d-flex align-items-center gap-2 px-2 py-2 border-bottom border-secondary border-opacity-25 mb-3">
+                <div class="brand-icon-box">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div class="text-truncate">
+                    <h6 class="text-white fw-bold mb-0">CampusParty</h6>
+                    <small class="text-secondary" style="font-size: 0.72rem;">Admin Operations</small>
+                </div>
+            </div>
+
+            <nav class="nav flex-column flex-grow-1">
+                <a class="nav-link active" onclick="switchAdminTab('adminExcelTab', this)">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Registrations &amp; Billing
+                </a>
+                <a class="nav-link" onclick="switchAdminTab('adminCounterTab', this)">
+                    <i class="bi bi-qr-code-scan"></i> QR Entry &amp; Attendance
+                </a>
+                <a class="nav-link" onclick="switchAdminTab('adminEventsTab', this)">
+                    <i class="bi bi-calendar2-plus"></i> Party Events &amp; Fees
+                </a>
+                <a class="nav-link" onclick="switchAdminTab('adminProfileTab', this)">
+                    <i class="bi bi-person-circle"></i> Profile &amp; Security
+                </a>
+            </nav>
+
+            <div class="pt-3 border-top border-secondary border-opacity-25 d-grid gap-2">
+                <button type="button" onclick="switchPortalRole('student')" class="btn btn-outline-light btn-sm rounded-3 text-nowrap">
+                    <i class="bi bi-mortarboard me-1"></i> Switch to Student
+                </button>
+                <button type="button" onclick="logoutPortal()" class="btn btn-outline-danger btn-sm rounded-3 text-nowrap">
+                    <i class="bi bi-box-arrow-left me-1"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Admin Main Content -->
+        <div class="main-content">
+            <header class="workspace-topbar d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <button class="btn btn-outline-secondary btn-sm d-lg-none" onclick="toggleSidebar('adminSidebar')" aria-label="Toggle navigation">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h5 class="fw-bold mb-0 text-truncate" id="adminHeaderTitle">Registrations, Billing &amp; Excel Export</h5>
+                        <div class="small text-muted text-truncate">
+                            <span class="adminDisplayName fw-semibold text-dark">Coordinator</span>
+                            <span class="mx-1">&middot;</span>
+                            <span>Admin Console</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="topbar-profile-btn shrink-0" onclick="switchAdminTab('adminProfileTab', document.querySelectorAll('#adminSidebar .nav-link')[3])">
+                    <span class="avatar-circle" id="adminTopAvatar">AM</span>
+                    <span class="d-none d-sm-block text-start">
+                        <span class="d-block fw-semibold small text-dark lh-sm adminDisplayName">Admin</span>
+                        <span class="d-block text-muted" style="font-size: 0.72rem;">Profile &amp; Security</span>
+                    </span>
+                </button>
+            </header>
+
+            <main class="p-4">
+                <!-- KPI METRICS ROW -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted fw-semibold">Total Bookings</div>
+                                    <h3 class="fw-bold mb-0 mt-1 tabular-nums" id="kpiTotalStudents">0</h3>
+                                    <div class="small text-muted mt-1 tabular-nums" id="kpiPaidSubtext">0 fully paid</div>
+                                </div>
+                                <div class="kpi-icon-tile status-info">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted fw-semibold">Collected Revenue</div>
+                                    <h3 class="fw-bold mb-0 mt-1 text-success font-mono-data" id="kpiFeesCollected">₹0</h3>
+                                    <div class="small text-muted mt-1">Advance &amp; full payments</div>
+                                </div>
+                                <div class="kpi-icon-tile status-success">
+                                    <i class="bi bi-currency-rupee"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted fw-semibold">Pending Balances</div>
+                                    <h3 class="fw-bold mb-0 mt-1 text-warning font-mono-data" id="kpiPendingBalances">₹0</h3>
+                                    <div class="small text-muted mt-1 tabular-nums" id="kpiPendingCount">0 open balances</div>
+                                </div>
+                                <div class="kpi-icon-tile status-warning">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted fw-semibold">Live QR Attendance</div>
+                                    <h3 class="fw-bold mb-0 mt-1 text-primary font-mono-data" id="kpiCouponsRatio">0 / 0</h3>
+                                    <div class="small text-muted mt-1">Checked in / issued passes</div>
+                                </div>
+                                <div class="kpi-icon-tile status-info">
+                                    <i class="bi bi-qr-code-scan"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 1: REGISTRATIONS, BILLING EDITOR & EXCEL (.XLSX) -->
+                <div id="adminExcelTab" class="admin-tab-pane">
+                    <div class="saas-card overflow-hidden">
+                        <div class="excel-sheet-header p-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="kpi-icon-tile status-success">
+                                    <i class="bi bi-file-earmark-excel-fill"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0">College_Party_Registrations_2026.xlsx</h6>
+                                    <small class="text-muted">Edit amounts, discounts, extra charges, advance payments &amp; export Excel</small>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button onclick="simulateGoogleFormSync('admin')" class="btn btn-outline-secondary btn-sm fw-semibold rounded-3 text-nowrap">
+                                    <i class="bi bi-google me-1"></i> Simulate Form Entry
+                                </button>
+                                <button onclick="exportToExcelXLSX()" class="btn btn-success btn-sm fw-semibold rounded-3 text-nowrap">
+                                    <i class="bi bi-download me-1"></i> Export Excel (.xlsx)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-light border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                            <div class="position-relative flex-grow-1" style="max-width: 360px;">
+                                <input type="text" id="adminSheetSearch" class="form-control form-control-sm glass-input" placeholder="Search roll no, name, dept, or coupon code..." onkeyup="renderAdminExcelTable()">
+                            </div>
+                            <div class="segmented-control" id="adminPayFilterGroup" role="group" aria-label="Filter by payment status">
+                                <button type="button" class="seg-btn active" onclick="setAdminPayFilter('all', this)">All</button>
+                                <button type="button" class="seg-btn" onclick="setAdminPayFilter('Paid', this)">Paid</button>
+                                <button type="button" class="seg-btn" onclick="setAdminPayFilter('Partial', this)">Partial</button>
+                                <button type="button" class="seg-btn" onclick="setAdminPayFilter('Pending', this)">Pending</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 excel-table">
+                                <thead>
+                                    <tr>
+                                        <th>Booking</th>
+                                        <th>Guest</th>
+                                        <th>Event &amp; Meal</th>
+                                        <th class="text-end">Base</th>
+                                        <th class="text-end">Disc / Extra</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">Paid</th>
+                                        <th class="text-end">Balance</th>
+                                        <th>Status</th>
+                                        <th>QR Pass</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminExcelTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: QR ENTRY SCANNER & LIVE ATTENDANCE -->
+                <div id="adminCounterTab" class="admin-tab-pane d-none">
+                    <div class="row g-4">
+                        <!-- Left: Camera & Manual QR Verification -->
+                        <div class="col-lg-6">
+                            <div class="saas-card p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <h5 class="fw-bold mb-0">QR Gate Entry Scanner</h5>
+                                            <span id="cameraPermBadge" class="status-chip status-neutral">
+                                                <i class="bi bi-camera-video"></i> Camera Ready
+                                            </span>
+                                        </div>
+                                        <small class="text-muted">Live camera scan, camera photo capture, image upload, or manual code</small>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" id="startCameraBtn" onclick="startQrCameraScanner()" class="btn btn-portal-primary btn-sm px-3">
+                                            <i class="bi bi-camera-video me-1"></i> Start Camera
+                                        </button>
+                                        <button type="button" id="stopCameraBtn" onclick="stopQrCameraScanner()" class="btn btn-outline-secondary btn-sm px-3 d-none">
+                                            <i class="bi bi-stop-circle me-1"></i> Stop
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Camera Selector & Scan Mode Bar -->
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <select id="cameraDeviceSelect" class="form-select form-select-sm glass-input d-none" style="max-width: 220px;" onchange="switchQrCameraDevice()" aria-label="Select camera">
+                                    </select>
+                                    <div class="segmented-control ms-auto" id="qrScanModeGroup" role="group" aria-label="QR Scan Mode">
+                                        <button type="button" class="seg-btn active" onclick="setQrScanMode('admit', this)">Auto-Admit</button>
+                                        <button type="button" class="seg-btn" onclick="setQrScanMode('preview', this)">Verify First</button>
+                                    </div>
+                                </div>
+
+                                <!-- Camera Viewfinder -->
+                                <div class="qr-scanner-stage mb-3">
+                                    <video id="qrVideo" playsinline muted class="d-none"></video>
+                                    <canvas id="qrScanCanvas" class="d-none"></canvas>
+                                    <div id="qrReticle" class="qr-scanner-reticle d-none">
+                                        <div class="qr-scan-line"></div>
+                                    </div>
+                                    <div id="qrScannerPlaceholder" class="qr-scanner-placeholder">
+                                        <i class="bi bi-qr-code-scan fs-1 mb-2 text-light opacity-75"></i>
+                                        <div class="fw-semibold text-white mb-1">Camera Scanner Ready</div>
+                                        <small class="opacity-75">Click Start Camera to scan guest QR passes live, or capture/upload a QR image below.</small>
+                                    </div>
+                                </div>
+
+                                <!-- Camera Permission Recovery Help (shown only when denied/blocked) -->
+                                <div id="cameraPermHelp" class="alert alert-warning py-2 px-3 small d-none mb-3">
+                                    <div class="fw-semibold mb-1"><i class="bi bi-shield-exclamation me-1"></i>Camera access was blocked or unavailable</div>
+                                    <div id="cameraPermHelpMsg" class="mb-2">Allow camera access in your browser address bar, or use instant camera photo / QR image scan below.</div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" onclick="startQrCameraScanner()" class="btn btn-warning btn-sm fw-semibold">
+                                            <i class="bi bi-arrow-clockwise me-1"></i> Retry Camera Permission
+                                        </button>
+                                        <button type="button" onclick="document.getElementById('qrCameraCaptureInput').click()" class="btn btn-outline-dark btn-sm">
+                                            <i class="bi bi-camera me-1"></i> Capture Photo
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                                    <input type="file" id="qrCameraCaptureInput" class="d-none" accept="image/*" capture="environment" onchange="handleQrImageFileUpload(event)">
+                                    <input type="file" id="qrImageFileInput" class="d-none" accept="image/*" onchange="handleQrImageFileUpload(event)">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" onclick="document.getElementById('qrCameraCaptureInput').click()" class="btn btn-outline-secondary btn-sm rounded-3">
+                                            <i class="bi bi-camera me-1"></i> Snap QR Photo
+                                        </button>
+                                        <button type="button" onclick="document.getElementById('qrImageFileInput').click()" class="btn btn-outline-primary btn-sm rounded-3">
+                                            <i class="bi bi-image me-1"></i> Upload QR Image
+                                        </button>
+                                    </div>
+                                    <small class="text-muted" id="qrScannerStatusText">Scanner idle</small>
+                                </div>
+
+                                <!-- Manual Code Fallback -->
+                                <form onsubmit="handleVerifyCouponCounter(event)" class="mb-3">
+                                    <label class="form-label small fw-semibold">Manual Coupon / Booking ID Entry</label>
+                                    <div class="input-group">
+                                        <input type="text" id="counterCouponInput" name="couponCode" class="form-control glass-input text-uppercase font-mono-data" placeholder="e.g. PARTY-FD-2026-841 or STU-101" required>
+                                        <button type="submit" class="btn btn-portal-primary px-4">Verify</button>
+                                    </div>
+                                </form>
+
+                                <div id="counterResultBox" class="d-none p-3 rounded-3 border"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Live Attendance & Scan History -->
+                        <div class="col-lg-6">
+                            <div class="saas-card p-4 mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-0">Live Attendance Tracker</h5>
+                                        <small class="text-muted">Auto-updates on every gate scan and every 5 seconds</small>
+                                    </div>
+                                    <button type="button" onclick="refreshAttendanceDashboard()" class="btn btn-outline-secondary btn-sm rounded-3">
+                                        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                                    </button>
+                                </div>
+
+                                <div class="row g-2 mb-3 text-center">
+                                    <div class="col-4">
+                                        <div class="p-2 bg-light border rounded-3">
+                                            <div class="small text-muted">Admitted</div>
+                                            <div class="fs-5 fw-bold text-success font-mono-data" id="attCheckedInCount">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 bg-light border rounded-3">
+                                            <div class="small text-muted">Pending</div>
+                                            <div class="fs-5 fw-bold text-primary font-mono-data" id="attPendingCount">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="p-2 bg-light border rounded-3">
+                                            <div class="small text-muted">Blocked Dupes</div>
+                                            <div class="fs-5 fw-bold text-danger font-mono-data" id="attBlockedCount">0</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="progress mb-2" style="height: 8px;">
+                                    <div id="attProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mb-3">
+                                    <span>Venue Check-in Progress</span>
+                                    <span class="font-mono-data" id="attProgressPct">0%</span>
+                                </div>
+
+                                <div id="attPartyBreakdown" class="d-grid gap-2"></div>
+                            </div>
+
+                            <div class="saas-card p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0">Recent Gate Scan Feed &amp; Quick Test</h6>
+                                    <span class="small text-muted">Latest 30 scans</span>
+                                </div>
+                                <div class="timeline-list mb-3" style="max-height: 240px; overflow-y: auto;" id="entryLogsFeed"></div>
+
+                                <div class="border-top pt-3">
+                                    <div class="small fw-semibold text-muted mb-2">Issued QR Passes (Click to test verification)</div>
+                                    <div class="list-group list-group-flush" id="issuedCouponsQuickList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: MANAGE PARTY EVENTS & INVITATION FEES -->
+                <div id="adminEventsTab" class="admin-tab-pane d-none">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                        <div>
+                            <h5 class="fw-bold mb-0">College Party Events &amp; Invitation Fees</h5>
+                            <small class="text-muted">Create party events and set default invitation &amp; meal pass fees.</small>
+                        </div>
+                        <button class="btn btn-portal-primary px-4 py-2" data-bs-toggle="modal" data-bs-target="#addPartyEventModal">
+                            <i class="bi bi-plus-circle me-1"></i> Create New Party Event
+                        </button>
+                    </div>
+                    <div class="row g-4" id="adminPartiesGrid"></div>
+                </div>
+
+                <!-- TAB 4: ADMIN PROFILE & SECURITY -->
+                <div id="adminProfileTab" class="admin-tab-pane d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <div class="saas-card p-4">
+                                <h5 class="fw-bold mb-1">Coordinator Profile &amp; Photo</h5>
+                                <p class="small text-muted mb-4">Upload your profile picture and edit personal details saved permanently to SQLite.</p>
+
+                                <div class="d-flex align-items-center flex-wrap gap-4 pb-4 mb-4 border-bottom">
+                                    <div class="avatar-circle avatar-lg" id="adminProfilePhotoPreview">AM</div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold mb-1">Profile Picture</div>
+                                        <p class="small text-muted mb-2">Upload a PNG, JPEG, or WebP photo from your device (max 2 MB).</p>
+                                        <input type="file" id="adminPhotoInput" class="d-none" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleProfilePhotoFileSelect(event, 'admin')">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <button type="button" onclick="document.getElementById('adminPhotoInput').click()" class="btn btn-portal-primary btn-sm px-3">
+                                                <i class="bi bi-upload me-1"></i> Upload / Change Photo
+                                            </button>
+                                            <button type="button" id="adminRemovePhotoBtn" onclick="handleRemoveProfilePhoto('admin')" class="btn btn-outline-danger btn-sm px-3">
+                                                <i class="bi bi-trash me-1"></i> Remove Photo
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <form onsubmit="handleAdminProfileSave(event)">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Full Name</label>
+                                            <input type="text" class="form-control glass-input" id="profAdmName" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Coordinator / Staff ID</label>
+                                            <input type="text" class="form-control glass-input" id="profAdmRoll" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Committee / Department</label>
+                                            <input type="text" class="form-control glass-input" id="profAdmDept" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Role Title</label>
+                                            <input type="text" class="form-control glass-input" id="profAdmSem" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Phone</label>
+                                            <input type="tel" class="form-control glass-input" id="profAdmPhone" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Email</label>
+                                            <input type="email" class="form-control glass-input" id="profAdmEmail" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-portal-primary px-4 py-2 mt-4">
+                                        <i class="bi bi-check2 me-1"></i> Save Coordinator Profile
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="saas-card p-4">
+                                <h5 class="fw-bold mb-1">Password Management</h5>
+                                <p class="small text-muted mb-4">Change your admin login password securely.</p>
+                                <form onsubmit="handlePasswordUpdate(event, 'admin')">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Current Password</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control glass-input" id="admCurrentPw" required>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('admCurrentPw', this)" aria-label="Show password">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">New Password (min 6 chars)</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control glass-input" id="admNewPw" minlength="6" required>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('admNewPw', this)" aria-label="Show password">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-semibold">Confirm New Password</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control glass-input" id="admConfirmPw" minlength="6" required>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('admConfirmPw', this)" aria-label="Show password">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-dark w-100 py-2 fw-semibold rounded-3">
+                                        <i class="bi bi-shield-lock me-1"></i> Update Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Amount Editing & Payment History Modal -->
+    <div class="modal fade" id="billingEditorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Edit Booking Amount &amp; Payments</h5>
+                        <small class="text-muted" id="billEditSubtitle">-</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="handleBillingEditorSubmit(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="billEditStudentId">
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6 col-md-3">
+                                <label class="form-label small fw-semibold">Booking Amount (₹)</label>
+                                <input type="number" min="0" class="form-control glass-input font-mono-data" id="billBaseAmount" oninput="recalculateBillingPreview()" required>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <label class="form-label small fw-semibold">Discount (₹)</label>
+                                <input type="number" min="0" class="form-control glass-input font-mono-data" id="billDiscountAmount" oninput="recalculateBillingPreview()" required>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <label class="form-label small fw-semibold">Extra Charges (₹)</label>
+                                <input type="number" min="0" class="form-control glass-input font-mono-data" id="billExtraCharges" oninput="recalculateBillingPreview()" required>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <label class="form-label small fw-semibold">Advance Paid (₹)</label>
+                                <input type="number" min="0" class="form-control glass-input font-mono-data" id="billAdvancePaid" oninput="recalculateBillingPreview()" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Add Payment Now (₹)</label>
+                                <input type="number" min="0" value="0" class="form-control glass-input font-mono-data" id="billAddPayment" oninput="recalculateBillingPreview()">
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold">Adjustment / Payment Note</label>
+                                <input type="text" class="form-control glass-input" id="billNote" placeholder="e.g., Early-bird discount applied, cash advance received" maxlength="240">
+                            </div>
+                        </div>
+
+                        <!-- Live Recalculated Summary Strip -->
+                        <div class="p-3 bg-light border rounded-3 mb-4">
+                            <div class="row text-center g-2">
+                                <div class="col-4">
+                                    <div class="small text-muted">Recalculated Total</div>
+                                    <div class="fs-5 fw-bold text-dark font-mono-data" id="billPreviewTotal">₹0</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="small text-muted">Total Paid</div>
+                                    <div class="fs-5 fw-bold text-success font-mono-data" id="billPreviewPaid">₹0</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="small text-muted">Pending Balance</div>
+                                    <div class="fs-5 fw-bold text-warning font-mono-data" id="billPreviewPending">₹0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="billErrorBox" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
+
+                        <div class="d-flex justify-content-end gap-2 mb-4">
+                            <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-portal-primary px-4">
+                                <i class="bi bi-check2-circle me-1"></i> Save &amp; Recalculate
+                            </button>
+                        </div>
+
+                        <div class="border-top pt-3">
+                            <h6 class="fw-bold mb-2">Payment &amp; Adjustment History</h6>
+                            <div class="timeline-list" style="max-height: 220px; overflow-y: auto;" id="billHistoryTimeline"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Party Event Modal -->
+    <div class="modal fade" id="addPartyEventModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold">Create New College Party Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="handleAddPartyEvent(event)">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Party / Event Title</label>
+                            <input type="text" class="form-control glass-input" id="newPartyTitle" placeholder="e.g., Winter DJ &amp; Bonfire Night 2026" required>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Venue</label>
+                                <input type="text" class="form-control glass-input" id="newPartyVenue" placeholder="Open Air Plaza" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Date</label>
+                                <input type="date" class="form-control glass-input" id="newPartyDate" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Food Coupon Menu Details</label>
+                            <input type="text" class="form-control glass-input" id="newPartyMenu" placeholder="e.g., Starter Platter, Biryani/Pulao, Ice Cream" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Party Invitation Fee (₹)</label>
+                            <input type="number" min="0" class="form-control glass-input font-mono-data" id="newPartyFee" placeholder="350" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-portal-primary px-4">Publish Party</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Guest QR Pass Viewer & Print Modal -->
+    <div class="modal fade" id="adminFoodCouponModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom no-print-btn">
+                    <h5 class="modal-title fw-bold">Guest QR Entry &amp; Meal Pass</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="admPrintableCouponArea" class="food-coupon-ticket">
+                        <div class="food-coupon-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.7rem; letter-spacing: 0.08em;">Verified Entry &amp; Meal Ticket</small>
+                                <h5 class="fw-bold mb-0">CampusParty Pass</h5>
+                            </div>
+                            <i class="bi bi-qr-code fs-2 text-warning"></i>
+                        </div>
+
+                        <div class="p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <small class="text-muted d-block" style="font-size: 0.72rem;">Event</small>
+                                    <h6 class="fw-bold mb-0 text-dark" id="admCpPartyName">-</h6>
+                                </div>
+                                <span class="status-chip status-success" id="admCpMealType">-</span>
+                            </div>
+
+                            <div class="row g-2 small mb-3">
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Guest Name</span>
+                                    <strong id="admCpStudentName">-</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Roll No &amp; Dept</span>
+                                    <strong id="admCpRollDept">-</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Date &amp; Venue</span>
+                                    <strong id="admCpDateVenue">-</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Menu Included</span>
+                                    <strong class="text-primary" id="admCpMenu">-</strong>
+                                </div>
+                            </div>
+
+                            <div class="text-center my-2">
+                                <span class="valid-meal-stamp" id="admCpPassValidityBadge">VALID FOR ENTRY &amp; 1 MEAL</span>
+                            </div>
+
+                            <div class="coupon-stub-divider pt-3 mt-3 text-center">
+                                <small class="text-muted text-uppercase d-block mb-2" style="font-size: 0.7rem;">Scan QR Code at Venue Gate</small>
+                                <div class="qr-ticket-box mb-2">
+                                    <div id="admCpQrLoading" class="text-center text-muted small">
+                                        <div class="spinner-border spinner-border-sm text-primary mb-1" role="status"></div>
+                                        <div>Generating QR...</div>
+                                    </div>
+                                    <img id="admCpQrImage" alt="Scannable QR Ticket" class="d-none">
+                                    <div id="admCpQrSvgBox" class="qr-svg-container d-none"></div>
+                                    <div id="admCpQrError" class="text-center small text-danger d-none p-2">
+                                        <div class="qr-error-msg mb-2">QR could not load</div>
+                                        <button type="button" id="admCpQrRetryBtn" class="btn btn-outline-primary btn-sm">Retry QR</button>
+                                    </div>
+                                </div>
+                                <div class="fw-bold fs-6 text-dark font-mono-data" id="admCpUniqueCode">-</div>
+                                <small class="text-success fw-semibold font-mono-data" id="admCpTxnInfo">Payment Verified</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top no-print-btn">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Close</button>
+                    <a id="admCpDownloadQrBtn" href="#" download="campusparty-qr-pass.png" class="btn btn-outline-primary fw-semibold rounded-3">
+                        <i class="bi bi-download me-1"></i> Save QR
+                    </a>
+                    <button type="button" onclick="window.print()" class="btn btn-portal-primary px-4">
+                        <i class="bi bi-printer me-1"></i> Print Pass
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

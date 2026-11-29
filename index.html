@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusParty | College Student Party & Event Management System</title>
+    <meta name="description" content="College student party registration, online fee payment, printable QR food coupon, and admin billing & attendance portal.">
+    <meta property="og:title" content="CampusParty | College Student Party & Event Management System">
+    <meta property="og:description" content="College student party registration, online fee payment, printable QR food coupon, and admin billing & attendance portal.">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Typography: Plus Jakarta Sans, DM Sans & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/home-info.css" rel="stylesheet">
+</head>
+<body>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Clean 3-Zone Top Navigation Bar -->
+    <nav class="navbar navbar-expand top-glass-nav py-3">
+        <div class="container d-flex align-items-center justify-content-between gap-4">
+            <a class="brand-mark" href="index.html">
+                <span class="brand-icon-box"><i class="bi bi-stars"></i></span>
+                <span>CampusParty</span>
+            </a>
+
+            <div class="d-none d-md-flex align-items-center gap-4">
+                <a class="nav-link fw-semibold" href="#overview">Overview</a>
+                <a class="nav-link fw-semibold" href="how-it-works.html">How It Works</a>
+                <a class="nav-link fw-semibold" href="#support">Support</a>
+            </div>
+
+            <a href="#authView" class="btn btn-portal-primary btn-sm px-3 py-2 text-nowrap">
+                Open Portal <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- LANDING, 5-STEP WORKFLOW & AUTHENTICATION -->
+    <section id="authView" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+
+                <!-- Left Column: Headline, Workflow Cards & Quick Access -->
+                <div class="col-lg-7">
+                    <span class="hero-kicker">CAMPUS EVENT &amp; ENTRY OPERATIONS</span>
+                    <h1 class="hero-title mb-3">
+                        College Student Party &amp; Event Management System
+                    </h1>
+                    <p class="hero-subtitle mb-4">
+                        Manage student party registrations, customizable fee billing, scannable QR entry tickets, live attendance tracking, and Excel exports in one unified workspace.
+                    </p>
+
+                    <!-- 5-Step Workflow Cards -->
+                    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-3 mb-4" id="how-it-works">
+                        <div class="col">
+                            <div class="workflow-card h-100 text-center p-3">
+                                <div class="step-icon-box mb-2">
+                                    <i class="bi bi-mortarboard-fill fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">1. Registration</h6>
+                                <p class="mb-0 step-desc">
+                                    Web portal or Google Form student signup
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="workflow-card h-100 text-center p-3">
+                                <div class="step-icon-box mb-2">
+                                    <i class="bi bi-file-earmark-spreadsheet-fill fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">2. Billing &amp; Sync</h6>
+                                <p class="mb-0 step-desc">
+                                    Discounts, extras, balances &amp; .xlsx export
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="workflow-card h-100 text-center p-3">
+                                <div class="step-icon-box mb-2">
+                                    <i class="bi bi-credit-card-2-front-fill fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">3. Fee Payment</h6>
+                                <p class="mb-0 step-desc">
+                                    Pay full or advance fee with history tracking
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="workflow-card h-100 text-center p-3">
+                                <div class="step-icon-box mb-2">
+                                    <i class="bi bi-qr-code fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">4. QR Food Pass</h6>
+                                <p class="mb-0 step-desc">
+                                    Unique printable QR pass unlocked on payment
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-md">
+                            <div class="workflow-card h-100 text-center p-3">
+                                <div class="step-icon-box mb-2">
+                                    <i class="bi bi-qr-code-scan fs-3"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">5. Live Gate Scan</h6>
+                                <p class="mb-0 step-desc">
+                                    Camera QR scan &amp; duplicate-proof attendance
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Demo Buttons -->
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <button type="button" onclick="quickLogin('student')" class="btn demo-btn">
+                            <i class="bi bi-mortarboard me-2"></i>Student Demo Access
+                        </button>
+                        <button type="button" onclick="quickLogin('admin')" class="btn demo-btn">
+                            <i class="bi bi-shield-check me-2"></i>Admin Demo Access
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Portal Login & Sign Up Card -->
+                <div class="col-lg-5">
+                    <div class="glass-auth-card p-4">
+                        <ul class="nav nav-underline nav-fill auth-underline-tabs mb-4" id="authTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active fw-semibold" id="login-tab" data-bs-toggle="tab" data-bs-target="#loginPane" type="button" role="tab">
+                                    Portal Login
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link fw-semibold" id="register-tab" data-bs-toggle="tab" data-bs-target="#registerPane" type="button" role="tab">
+                                    Student Sign Up
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- LOGIN FORM -->
+                            <div class="tab-pane fade show active" id="loginPane" role="tabpanel">
+                                <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold small">Login Role</label>
+                                        <select class="form-select glass-input" name="role" id="loginRole" onchange="updateLoginPlaceholder()" required>
+                                            <option value="student">Student (Party Registration &amp; QR Pass)</option>
+                                            <option value="admin">Admin (Billing, QR Entry &amp; Excel)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold small">Student Roll No / Email / Admin ID</label>
+                                        <input type="text" class="form-control glass-input" name="loginIdentifier" id="loginIdentifier" value="CSE-2023-042" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold small">Password</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control glass-input" name="password" id="loginPassword" value="party2026" required>
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="small text-muted mb-3" id="loginHintText">
+                                        Demo Student: <code class="font-mono-data">CSE-2023-042</code> &middot; Password: <code class="font-mono-data">party2026</code>
+                                    </div>
+                                    <div id="loginErrorBox" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
+                                    <button type="submit" id="loginSubmitBtn" class="btn btn-portal-primary w-100 py-2">
+                                        Enter Portal <i class="bi bi-arrow-right ms-1"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- STUDENT ACCOUNT REGISTRATION FORM -->
+                            <div class="tab-pane fade" id="registerPane" role="tabpanel">
+                                <form id="registerForm" onsubmit="handleRegisterSubmit(event)">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold small mb-1">Student Full Name</label>
+                                            <input type="text" class="form-control glass-input" name="fullName" id="regName" placeholder="e.g., Priya Chatterjee" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small mb-1">University Roll No.</label>
+                                            <input type="text" class="form-control glass-input" name="rollNo" id="regRollNo" placeholder="CSE-2024-019" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small mb-1">Phone / WhatsApp</label>
+                                            <input type="tel" class="form-control glass-input" name="phone" id="regPhone" placeholder="9830012345" required>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label class="form-label fw-semibold small mb-1">Department</label>
+                                            <input type="text" class="form-control glass-input" name="department" id="regDept" placeholder="Computer Science" required>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-semibold small mb-1">Semester</label>
+                                            <select class="form-select glass-input" name="semester" id="regSem">
+                                                <option>1st Sem</option>
+                                                <option>3rd Sem</option>
+                                                <option selected>5th Sem</option>
+                                                <option>7th Sem</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold small mb-1">College Email ID</label>
+                                            <input type="email" class="form-control glass-input" name="email" id="regEmail" placeholder="priya.cse@college.edu" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold small mb-1">Password (min 6 characters)</label>
+                                            <div class="input-group">
+                                                <input type="password" class="form-control glass-input" name="password" id="regPassword" minlength="6" placeholder="Create password" required>
+                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show password">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="registerErrorBox" class="alert alert-danger py-2 px-3 small d-none mt-2 mb-0"></div>
+                                    <button type="submit" id="registerSubmitBtn" class="btn btn-portal-primary w-100 py-2 mt-3">
+                                        Create Student Account <i class="bi bi-check-circle ms-1"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="overview" class="home-overview-section">
+        <div class="container">
+            <div class="row align-items-end g-3 mb-4">
+                <div class="col-lg-8">
+                    <span class="home-section-eyebrow">PLATFORM CAPABILITIES</span>
+                    <h2 class="home-section-title">Everything needed to run campus events cleanly.</h2>
+                </div>
+                <div class="col-lg-4">
+                    <p class="home-section-intro mb-0">Students register, pay, and carry a scannable QR pass. Admins adjust billing, verify tickets by camera, and monitor live attendance.</p>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-3">
+                    <article class="overview-feature-card h-100">
+                        <span class="overview-feature-icon violet"><i class="bi bi-cash-coin"></i></span>
+                        <h3>Flexible Billing &amp; History</h3>
+                        <p>Edit booking fees, apply discounts or extra charges, track advance payments, and audit every change.</p>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="overview-feature-card h-100">
+                        <span class="overview-feature-icon blue"><i class="bi bi-qr-code-scan"></i></span>
+                        <h3>QR Entry &amp; Live Attendance</h3>
+                        <p>Generate unique QR tickets, scan via device camera, block duplicate scans, and watch live check-ins.</p>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="overview-feature-card h-100">
+                        <span class="overview-feature-icon amber"><i class="bi bi-person-badge"></i></span>
+                        <h3>Persistent Profiles</h3>
+                        <p>Upload profile photos from your device, update personal details, and manage your account password securely.</p>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="overview-feature-card h-100">
+                        <span class="overview-feature-icon green"><i class="bi bi-file-earmark-spreadsheet"></i></span>
+                        <h3>Instant Excel Export</h3>
+                        <p>Search registrations, filter payment statuses, and download structured spreadsheets with one click.</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="support" class="home-support-section">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <span class="home-section-eyebrow">SUPPORT</span>
+                    <h2 class="home-section-title">Quick answers</h2>
+                    <p class="home-section-intro">Search common questions covering registration, billing edits, QR entry scanning, and profile management.</p>
+                    <label class="visually-hidden" for="supportSearch">Search support questions</label>
+                    <div class="support-search-wrap">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input id="supportSearch" class="form-control" type="search" placeholder="Search a question..." autocomplete="off">
+                        <button id="clearSupportSearch" class="support-search-clear" type="button" aria-label="Clear search" hidden><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <p class="support-contact-note"><i class="bi bi-chat-dots-fill"></i><span>Need help with an event? Contact your college event committee coordinator.</span></p>
+                </div>
+                <div class="col-lg-8">
+                    <div class="support-faq-list" id="supportFaqList">
+                        <details class="support-faq-item">
+                            <summary>How do I register and get my QR food ticket?</summary>
+                            <p>Sign in as a student, pick a party event, choose your meal preference, and complete the fee payment. A unique scannable QR ticket is immediately generated and saved to your portal.</p>
+                        </details>
+                        <details class="support-faq-item">
+                            <summary>Can admins adjust booking fees, discounts, or partial payments?</summary>
+                            <p>Yes. In the Admin Dashboard, click <strong>Edit Amount</strong> on any registration to modify the base booking fee, discounts, extra charges, or advance payments. Totals and pending balances recalculate automatically and log to payment history.</p>
+                        </details>
+                        <details class="support-faq-item">
+                            <summary>How does the QR entry scanner prevent duplicate check-ins?</summary>
+                            <p>Each QR ticket carries a unique verification token stored in the database. Once scanned at the gate counter, it is marked redeemed with a timestamp—any second scan is automatically blocked and logged.</p>
+                        </details>
+                        <details class="support-faq-item">
+                            <summary>Are profile photos, details, and password updates saved permanently?</summary>
+                            <p>Yes. Profile photos uploaded from your device, personal details, and password changes are persisted directly in the server database across restarts.</p>
+                        </details>
+                    </div>
+                    <p id="supportNoResults" class="support-no-results" role="status" hidden>No matching questions. Try a different search keyword.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/home-info.js"></script>
+</body>
+</html>

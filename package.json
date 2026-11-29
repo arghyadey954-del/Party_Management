@@ -1,0 +1,17 @@
+{
+  "name": "campus-party-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check db.js && node --check server.js && node --check js/data.js && node --check js/auth.js && node --check js/student.js && node --check js/admin.js && node --check js/home-info.js && node --check js/how-it-works.js",
+    "lint": "node --check db.js && node --check server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

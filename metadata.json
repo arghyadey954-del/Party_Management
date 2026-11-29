@@ -1,0 +1,5 @@
+{
+  "name": "CampusParty | College Student Party & Event Management System",
+  "description": "College student party registration, online fee payment, printable food coupon, and admin Excel & counter tracking portal.",
+  "requestFramePermissions": ["camera"]
+}
